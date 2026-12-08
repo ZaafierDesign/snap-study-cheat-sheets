@@ -1,23 +1,81 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+import { CheatSheetView } from "@/components/examsnap/CheatSheetView";
+import { HomeForm } from "@/components/examsnap/HomeForm";
+import { Logo } from "@/components/examsnap/Logo";
+import { generateCheatSheet } from "@/lib/examsnap/generate";
+import type { CheatSheet, GenerateInput } from "@/lib/examsnap/types";
+
+const TITLE = "ExamSnap — Turn Any Topic Into a 1-Page Exam Cheat Sheet";
+const DESCRIPTION =
+  "Type a topic or paste your class notes and get a 1-page cheat sheet: a 1-minute summary, key formulas, dates and terms, flashcards and a mini quiz.";
+
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: TITLE },
+      { name: "description", content: DESCRIPTION },
+      { property: "og:title", content: TITLE },
+      { property: "og:description", content: DESCRIPTION },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
+  const [sheet, setSheet] = useState<CheatSheet | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  async function handleGenerate(input: GenerateInput) {
+    setLoading(true);
+    try {
+      setSheet(await generateCheatSheet(input));
+      window.scrollTo({ top: 0 });
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="min-h-screen bg-background">
+      <header className="mx-auto flex w-full max-w-4xl items-center px-4 pt-6 sm:px-6 print:hidden">
+        <button
+          type="button"
+          onClick={() => setSheet(null)}
+          aria-label="ExamSnap home"
+          className="rounded-xl"
+        >
+          <Logo />
+        </button>
+      </header>
+
+      {sheet ? (
+        <main>
+          <CheatSheetView
+            key={`${sheet.title}-${sheet.difficulty}`}
+            sheet={sheet}
+            onBack={() => setSheet(null)}
+          />
+        </main>
+      ) : (
+        <main className="mx-auto w-full max-w-2xl px-4 pb-20 pt-12 text-center sm:px-6 sm:pt-20">
+          <p className="inline-block rounded-full bg-secondary px-4 py-1.5 text-sm font-bold text-secondary-foreground">
+            AI Study &amp; Exam Cheat-Sheet Maker
+          </p>
+          <h1 className="mt-5 text-4xl font-extrabold leading-[1.1] tracking-tight text-foreground text-balance sm:text-6xl">
+            Turn Any Topic Into a <span className="text-primary">1-Page Exam Cheat Sheet</span>
+          </h1>
+          <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-muted-foreground">
+            A quick summary, the facts to memorise, flashcards and a mini quiz. No sign-up needed.
+          </p>
+          <div className="mt-10">
+            <HomeForm loading={loading} onGenerate={handleGenerate} />
+          </div>
+        </main>
+      )}
     </div>
   );
 }

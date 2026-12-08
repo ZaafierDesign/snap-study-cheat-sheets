@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## ExamSnap rules
+
+- All cheat-sheet generation goes through `generateCheatSheet` in `src/lib/examsnap/generate.ts`; screens never build sheet content themselves. Why: it is the single swap point from demo content to a real AI call.
+- A real AI call lives in a server function (`src/lib/*.functions.ts`) returning the `CheatSheet` type; keys stay server-side. Why: browser code must never hold an API key.
+- Copy text is built in `src/lib/examsnap/format.ts` using WhatsApp markup (`*bold*`, `_italic_`). Why: Copy All must paste cleanly into WhatsApp.
+- Demo output is always labelled as demo in the UI (`SheetSource`). Why: students must not mistake sample content for AI output.
+- ExamSnap UI lives in `src/components/examsnap/`, logic and its tests in `src/lib/examsnap/` and `src/test/`. Why: keeps logic testable without rendering.
