@@ -31,8 +31,9 @@ use the editor.
 
 ## ExamSnap rules
 
-- All cheat-sheet generation goes through `generateCheatSheet` in `src/lib/examsnap/generate.ts`; screens never build sheet content themselves. Why: it is the single swap point from demo content to a real AI call.
-- A real AI call lives in a server function (`src/lib/*.functions.ts`) returning the `CheatSheet` type; keys stay server-side. Why: browser code must never hold an API key.
+- Cheat sheets come only from the `generateCheatSheet` server function (`src/lib/cheatsheet.functions.ts` -> `cheatsheet.server.ts`), called with `useServerFn` + `useMutation`; no built-in or sample sheet content anywhere. Why: the owner removed demo mode; every sheet must be real AI output.
+- The model call uses `@lovable.dev/ai-gateway` (`streamResponse`, read to the end on the server) with strict JSON schema output. Why: buffered calls can outlast the request timeout; the key stays server-side.
+- The model returns `correct` + `wrong[]`; `buildCheatSheet` in `src/lib/examsnap/sheet-schema.ts` shuffles options and enforces the fixed sizes. Why: the marked answer can never drift from the options, and counts never depend on the model.
+- Input limits live in `src/lib/examsnap/validate.ts` and are checked in the form and again in the server function. Why: the endpoint is public and each call spends AI credits.
 - Copy text is built in `src/lib/examsnap/format.ts` using WhatsApp markup (`*bold*`, `_italic_`). Why: Copy All must paste cleanly into WhatsApp.
-- Demo output is always labelled as demo in the UI (`SheetSource`). Why: students must not mistake sample content for AI output.
-- ExamSnap UI lives in `src/components/examsnap/`, logic and its tests in `src/lib/examsnap/` and `src/test/`. Why: keeps logic testable without rendering.
+- ExamSnap UI lives in `src/components/examsnap/`, client-safe logic in `src/lib/examsnap/`, tests in `src/test/`. Why: keeps logic testable without rendering.

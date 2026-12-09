@@ -1,10 +1,12 @@
+import { useMutation } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 
 import { CheatSheetView } from "@/components/examsnap/CheatSheetView";
 import { HomeForm } from "@/components/examsnap/HomeForm";
 import { Logo } from "@/components/examsnap/Logo";
-import { generateCheatSheet } from "@/lib/examsnap/generate";
+import { generateCheatSheet } from "@/lib/cheatsheet.functions";
 import type { CheatSheet, GenerateInput } from "@/lib/examsnap/types";
 
 const TITLE = "ExamSnap — Turn Any Topic Into a 1-Page Exam Cheat Sheet";
@@ -26,18 +28,21 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const [sheet, setSheet] = useState<CheatSheet | null>(null);
-  const [loading, setLoading] = useState(false);
-
-  async function handleGenerate(input: GenerateInput) {
-    setLoading(true);
-    try {
-      setSheet(await generateCheatSheet(input));
+  const [sheet, setSheet] = useState<{ id: number; data: CheatSheet } | null>(null);
+  const generate = useServerFn(generateCheatSheet);
+  const mutation = useMutation({
+    mutationFn: (input: GenerateInput) => generate({ data: input }),
+    onSuccess: (result) => {
+      if (!result.ok) return;
+      setSheet((prev) => ({ id: (prev?.id ?? 0) + 1, data: result.sheet }));
       window.scrollTo({ top: 0 });
-    } finally {
-      setLoading(false);
-    }
-  }
+    },
+  });
+  const failure = mutation.isError
+    ? "Something went wrong. Check your connection and try again."
+    : mutation.data && !mutation.data.ok
+      ? mutation.data.error
+      : null;
 
   return (
     <div className="min-h-screen bg-background">
@@ -55,8 +60,8 @@ function Index() {
       {sheet ? (
         <main>
           <CheatSheetView
-            key={`${sheet.title}-${sheet.difficulty}`}
-            sheet={sheet}
+            key={sheet.id}
+            sheet={sheet.data}
             onBack={() => setSheet(null)}
           />
         </main>
@@ -72,7 +77,7 @@ function Index() {
             A quick summary, the facts to memorise, flashcards and a mini quiz. No sign-up needed.
           </p>
           <div className="mt-10">
-            <HomeForm loading={loading} onGenerate={handleGenerate} />
+            <HomeForm loading={mutation.isPending} failure={failure} onGenerate={mutation.mutate} />
           </div>
         </main>
       )}

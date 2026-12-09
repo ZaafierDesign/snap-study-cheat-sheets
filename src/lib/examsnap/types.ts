@@ -27,13 +27,9 @@ export interface QuizQuestion {
   explanation: string;
 }
 
-/** "example" = built-in demo topic, "notes" = built from pasted notes, "outline" = placeholder layout. */
-export type SheetSource = "example" | "notes" | "outline";
-
 export interface CheatSheet {
   title: string;
   difficulty: Difficulty;
-  source: SheetSource;
   summary: string[];
   facts: Fact[];
   flashcards: Flashcard[];

@@ -1,8 +1,7 @@
 import { Loader2, Sparkles } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
-import { EXAMPLE_TOPICS } from "@/lib/examsnap/library";
-import { validateInput } from "@/lib/examsnap/generate";
+import { MAX_NOTES_LENGTH, MAX_TOPIC_LENGTH, validateInput } from "@/lib/examsnap/validate";
 import {
   DIFFICULTY_LABELS,
   type Difficulty,
@@ -15,25 +14,31 @@ const MODES: { id: InputMode; label: string }[] = [
   { id: "topic", label: "Enter Topic" },
   { id: "notes", label: "Paste Notes" },
 ];
+const EXAMPLE_TOPICS = ["Photosynthesis", "Newton's Laws", "French Revolution"];
 const DIFFICULTIES: Difficulty[] = ["school", "college", "quick"];
 
 interface HomeFormProps {
   loading: boolean;
+  /** Message from the last failed attempt, if any. */
+  failure: string | null;
   onGenerate: (input: GenerateInput) => void;
 }
 
-export function HomeForm({ loading, onGenerate }: HomeFormProps) {
+export function HomeForm({ loading, failure, onGenerate }: HomeFormProps) {
   const [mode, setMode] = useState<InputMode>("topic");
   const [topic, setTopic] = useState("");
   const [notes, setNotes] = useState("");
   const [difficulty, setDifficulty] = useState<Difficulty>("school");
   const [error, setError] = useState<string | null>(null);
+  const [showFailure, setShowFailure] = useState(true);
+  const message = error ?? (showFailure && !loading ? failure : null);
 
   function submit(event: FormEvent) {
     event.preventDefault();
     const input: GenerateInput = { mode, text: mode === "topic" ? topic : notes, difficulty };
     const problem = validateInput(input);
     setError(problem);
+    setShowFailure(!problem);
     if (!problem) onGenerate(input);
   }
 
@@ -81,6 +86,7 @@ export function HomeForm({ loading, onGenerate }: HomeFormProps) {
               onChange={(e) => setTopic(e.target.value)}
               placeholder="e.g. Photosynthesis or Newton's Laws"
               autoComplete="off"
+              maxLength={MAX_TOPIC_LENGTH}
               className="h-14 w-full rounded-2xl border border-input bg-background px-5 text-lg font-medium text-foreground outline-hidden placeholder:text-muted-foreground/70 focus:border-primary focus:ring-3 focus:ring-ring/25"
             />
             <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -110,14 +116,15 @@ export function HomeForm({ loading, onGenerate }: HomeFormProps) {
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={8}
-              placeholder={"Paste your class notes here…\n\nTip: lines like “Term: meaning”, formulas and dates get picked out automatically."}
+              maxLength={MAX_NOTES_LENGTH}
+              placeholder={"Paste your class notes here…"}
               className="w-full resize-y rounded-2xl border border-input bg-background px-5 py-4 text-base leading-relaxed text-foreground outline-hidden placeholder:text-muted-foreground/70 focus:border-primary focus:ring-3 focus:ring-ring/25"
             />
           </>
         )}
-        {error && (
+        {message && (
           <p role="alert" className="mt-3 text-sm font-semibold text-destructive">
-            {error}
+            {message}
           </p>
         )}
       </div>
@@ -166,6 +173,11 @@ export function HomeForm({ loading, onGenerate }: HomeFormProps) {
           </>
         )}
       </button>
+      {loading && (
+        <p role="status" className="mt-3 text-center text-sm text-muted-foreground">
+          This usually takes 10 to 30 seconds.
+        </p>
+      )}
     </form>
   );
 }

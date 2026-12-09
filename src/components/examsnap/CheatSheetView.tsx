@@ -19,13 +19,6 @@ type SectionId = "summary" | "facts" | "flashcards" | "quiz";
 
 const KIND_LABELS: Record<FactKind, string> = { formula: "Formula", date: "Date", term: "Term" };
 
-const SOURCE_NOTES: Record<CheatSheet["source"], string> = {
-  example: "Demo mode: this is a built-in example sheet, not live AI.",
-  notes: "Demo mode: built directly from your notes, without AI.",
-  outline:
-    "Demo mode: there is no built-in example for this topic, so this is a study outline to fill in. Try Photosynthesis, Newton's Laws or French Revolution, or paste your notes.",
-};
-
 async function copyText(text: string, what: string) {
   try {
     await navigator.clipboard.writeText(text);
@@ -87,9 +80,6 @@ export function CheatSheetView({ sheet, onBack }: { sheet: CheatSheet; onBack: (
         <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-foreground sm:text-5xl print:text-3xl">
           {sheet.title}
         </h1>
-        <p className="mt-3 rounded-2xl bg-muted px-4 py-2.5 text-sm text-muted-foreground print:hidden">
-          {SOURCE_NOTES[sheet.source]}
-        </p>
       </header>
 
       <div className="space-y-5 print:space-y-0">
@@ -118,8 +108,7 @@ export function CheatSheetView({ sheet, onBack }: { sheet: CheatSheet; onBack: (
         >
           {sheet.facts.length === 0 ? (
             <p className="text-base text-muted-foreground">
-              No formulas, dates or terms were found in your notes. Write them as “Term: meaning” to have
-              them picked out.
+              There are no formulas, dates or terms to memorise for this one.
             </p>
           ) : (
             <ul className="grid gap-3 sm:grid-cols-2">
