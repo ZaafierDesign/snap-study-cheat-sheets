@@ -2,13 +2,14 @@ import { describe, expect, it } from "vitest";
 
 import { formatForWhatsApp, scoreQuiz } from "@/lib/examsnap/format";
 import { buildCheatSheet, type AiSheet } from "@/lib/examsnap/sheet-schema";
+import { mathToPlain, splitMath } from "@/lib/examsnap/math";
 import { MAX_NOTES_LENGTH, validateInput } from "@/lib/examsnap/validate";
 
 const question = (n: number) => ({
   question: `Question ${n}?`,
   correct: `Right ${n}`,
   wrong: [`Wrong ${n}a`, `Wrong ${n}b`, `Wrong ${n}c`],
-  explanation: `Because ${n}.`,
+  steps: [`Start ${n}.`, ` `, `So Right ${n}.`],
 });
 
 function aiSheet(overrides: Partial<AiSheet> = {}): AiSheet {
@@ -73,6 +74,33 @@ describe("cheat sheet sizes", () => {
       ok: false,
       reason: "unrecognised",
     });
+  });
+});
+
+describe("quiz explanation", () => {
+  it("keeps the non-empty steps in order", () => {
+    expect(sheetOf().quiz[0]?.steps).toEqual(["Start 1.", "So Right 1."]);
+  });
+});
+
+describe("maths text", () => {
+  it("splits text into words and maths", () => {
+    expect(splitMath("Force is $F = ma$ always")).toEqual([
+      { math: false, value: "Force is " },
+      { math: true, value: "F = ma" },
+      { math: false, value: " always" },
+    ]);
+  });
+
+  it("turns LaTeX into readable text for copying", () => {
+    expect(mathToPlain("$F = \\frac{mv^2}{r}$")).toBe("F = (mv²)/(r)");
+    expect(mathToPlain("angle $\\theta$, $\\mathrm{H_2O}$, $x^{-1}$")).toBe("angle θ, H₂O, x⁻¹");
+  });
+
+  it("restores LaTeX commands broken by JSON escapes", () => {
+    const sheet = sheetOf({ summary: ["$\frac{1}{2}$", "$\theta$", "3", "4"] });
+    expect(sheet.summary[0]).toBe("$\\frac{1}{2}$");
+    expect(sheet.summary[1]).toBe("$\\theta$");
   });
 });
 

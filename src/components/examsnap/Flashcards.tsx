@@ -3,6 +3,8 @@ import { useState } from "react";
 import type { Flashcard } from "@/lib/examsnap/types";
 import { cn } from "@/lib/utils";
 
+import { MathText } from "./MathText";
+
 export function Flashcards({ cards }: { cards: Flashcard[] }) {
   const [flipped, setFlipped] = useState<boolean[]>(() => cards.map(() => false));
 
@@ -34,7 +36,7 @@ export function Flashcards({ cards }: { cards: Flashcard[] }) {
                       Question {i + 1}
                     </span>
                     <span className="my-auto py-2 text-lg font-bold leading-snug text-foreground">
-                      {card.question}
+                      <MathText text={card.question} />
                     </span>
                     <span className="text-xs font-semibold text-muted-foreground">Tap to see the answer</span>
                   </span>
@@ -43,7 +45,9 @@ export function Flashcards({ cards }: { cards: Flashcard[] }) {
                     className="absolute inset-0 flex rotate-y-180 flex-col overflow-y-auto rounded-2xl bg-primary p-5 text-primary-foreground backface-hidden"
                   >
                     <span className="text-xs font-bold uppercase tracking-wider opacity-80">Answer</span>
-                    <span className="my-auto py-2 text-lg font-bold leading-snug">{card.answer}</span>
+                    <span className="my-auto py-2 text-lg font-bold leading-snug">
+                      <MathText text={card.answer} />
+                    </span>
                     <span className="text-xs font-semibold opacity-80">Tap to flip back</span>
                   </span>
                 </span>
@@ -57,9 +61,13 @@ export function Flashcards({ cards }: { cards: Flashcard[] }) {
       <ol className="hidden list-decimal space-y-2 pl-5 print:block">
         {cards.map((card) => (
           <li key={card.question}>
-            <span className="font-semibold">{card.question}</span>
+            <span className="font-semibold">
+              <MathText text={card.question} />
+            </span>
             <br />
-            <span>Answer: {card.answer}</span>
+            <span>
+              Answer: <MathText text={card.answer} />
+            </span>
           </li>
         ))}
       </ol>

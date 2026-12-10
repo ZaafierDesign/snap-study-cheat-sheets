@@ -12,12 +12,13 @@ import {
 import { DIFFICULTY_LABELS, type CheatSheet, type FactKind } from "@/lib/examsnap/types";
 
 import { Flashcards } from "./Flashcards";
+import { MathText } from "./MathText";
 import { Quiz } from "./Quiz";
 import { SectionCard } from "./SectionCard";
 
 type SectionId = "summary" | "facts" | "flashcards" | "quiz";
 
-const KIND_LABELS: Record<FactKind, string> = { formula: "Formula", date: "Date", term: "Term" };
+const KIND_LABELS: Record<FactKind, string> = { formula: "Formula", date: "Date", term: "Term", tip: "Exam tip" };
 
 async function copyText(text: string, what: string) {
   try {
@@ -78,7 +79,7 @@ export function CheatSheetView({ sheet, onBack }: { sheet: CheatSheet; onBack: (
           {DIFFICULTY_LABELS[sheet.difficulty]} cheat sheet
         </p>
         <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-foreground sm:text-5xl print:text-3xl">
-          {sheet.title}
+          <MathText text={sheet.title} />
         </h1>
       </header>
 
@@ -93,7 +94,9 @@ export function CheatSheetView({ sheet, onBack }: { sheet: CheatSheet; onBack: (
             {sheet.summary.map((point) => (
               <li key={point} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 text-base leading-relaxed text-foreground sm:text-lg">
                 <span className="mt-2.5 size-2 rounded-full bg-primary" aria-hidden />
-                <span>{point}</span>
+                <span className="min-w-0 wrap-break-word">
+                  <MathText text={point} />
+                </span>
               </li>
             ))}
           </ul>
@@ -120,8 +123,12 @@ export function CheatSheetView({ sheet, onBack }: { sheet: CheatSheet; onBack: (
                   <p className="text-xs font-bold uppercase tracking-wider text-highlight-foreground">
                     {KIND_LABELS[fact.kind]}
                   </p>
-                  <p className="mt-1 text-lg font-extrabold leading-snug text-foreground">{fact.label}</p>
-                  <p className="mt-1 wrap-break-word text-base leading-relaxed text-foreground/85">{fact.value}</p>
+                  <p className="mt-1 text-lg font-extrabold leading-snug text-foreground">
+                    <MathText text={fact.label} />
+                  </p>
+                  <p className="mt-1 wrap-break-word text-base leading-relaxed text-foreground/85">
+                    <MathText text={fact.value} />
+                  </p>
                 </li>
               ))}
             </ul>

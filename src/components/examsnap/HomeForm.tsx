@@ -15,7 +15,7 @@ const MODES: { id: InputMode; label: string }[] = [
   { id: "notes", label: "Paste Notes" },
 ];
 const EXAMPLE_TOPICS = ["Photosynthesis", "Newton's Laws", "French Revolution"];
-const DIFFICULTIES: Difficulty[] = ["school", "college", "quick"];
+const DIFFICULTIES: Difficulty[] = ["school", "college", "jee_neet", "jee_advanced"];
 
 interface HomeFormProps {
   loading: boolean;

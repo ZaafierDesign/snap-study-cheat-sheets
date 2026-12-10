@@ -9,7 +9,7 @@ const inputSchema = z
   .object({
     mode: z.enum(["topic", "notes"]),
     text: z.string().max(MAX_NOTES_LENGTH + 1000),
-    difficulty: z.enum(["school", "college", "quick"]),
+    difficulty: z.enum(["school", "college", "jee_neet", "jee_advanced"]),
   })
   .superRefine((input, ctx) => {
     const problem = validateInput(input);

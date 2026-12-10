@@ -1,4 +1,4 @@
-export type Difficulty = "school" | "college" | "quick";
+export type Difficulty = "school" | "college" | "jee_neet" | "jee_advanced";
 export type InputMode = "topic" | "notes";
 
 export interface GenerateInput {
@@ -7,7 +7,7 @@ export interface GenerateInput {
   difficulty: Difficulty;
 }
 
-export type FactKind = "formula" | "date" | "term";
+export type FactKind = "formula" | "date" | "term" | "tip";
 
 export interface Fact {
   kind: FactKind;
@@ -24,7 +24,8 @@ export interface QuizQuestion {
   question: string;
   options: string[];
   correctIndex: number;
-  explanation: string;
+  /** Step-by-step reasoning for the correct answer. */
+  steps: string[];
 }
 
 export interface CheatSheet {
@@ -39,5 +40,6 @@ export interface CheatSheet {
 export const DIFFICULTY_LABELS: Record<Difficulty, string> = {
   school: "School",
   college: "College",
-  quick: "Quick Revision",
+  jee_neet: "JEE/NEET",
+  jee_advanced: "JEE Advanced",
 };

@@ -5,6 +5,8 @@ import { optionLetter, scoreQuiz } from "@/lib/examsnap/format";
 import type { QuizQuestion } from "@/lib/examsnap/types";
 import { cn } from "@/lib/utils";
 
+import { MathText } from "./MathText";
+
 export function Quiz({ questions }: { questions: QuizQuestion[] }) {
   const [answers, setAnswers] = useState<(number | null)[]>(() => questions.map(() => null));
   const finished = answers.every((a) => a !== null);
@@ -24,7 +26,7 @@ export function Quiz({ questions }: { questions: QuizQuestion[] }) {
           return (
             <li key={q.question} className="print:break-inside-avoid">
               <p className="text-base font-bold leading-snug text-foreground sm:text-lg">
-                <span className="text-primary">{qi + 1}.</span> {q.question}
+                <span className="text-primary">{qi + 1}.</span> <MathText text={q.question} />
               </p>
               <div className="mt-3 grid gap-2 sm:grid-cols-2">
                 {q.options.map((option, oi) => {
@@ -47,7 +49,9 @@ export function Quiz({ questions }: { questions: QuizQuestion[] }) {
                       <span className="flex size-7 items-center justify-center rounded-full bg-secondary text-sm font-bold text-secondary-foreground print:bg-transparent">
                         {optionLetter(oi)}
                       </span>
-                      <span className="min-w-0 wrap-break-word">{option}</span>
+                      <span className="min-w-0 wrap-break-word">
+                        <MathText text={option} />
+                      </span>
                       <span className="print:hidden">
                         {answered && isCorrect && <Check className="size-5 text-success" aria-label="Correct answer" />}
                         {answered && isChosen && !isCorrect && (
@@ -59,13 +63,33 @@ export function Quiz({ questions }: { questions: QuizQuestion[] }) {
                 })}
               </div>
               {answered && (
-                <p
-                  role="status"
-                  className={cn("mt-2.5 text-sm font-semibold print:hidden", correct ? "text-success" : "text-destructive")}
-                >
-                  {correct ? "Correct! " : `Not quite — the answer is ${optionLetter(q.correctIndex)}. `}
-                  <span className="font-medium text-muted-foreground">{q.explanation}</span>
-                </p>
+                <div role="status" className="mt-3 rounded-2xl bg-muted p-4 print:hidden">
+                  <p className={cn("text-base font-bold", correct ? "text-success" : "text-destructive")}>
+                    {correct ? "Correct!" : `Not quite — the answer is ${optionLetter(q.correctIndex)}.`}
+                  </p>
+                  {q.steps.length > 0 && (
+                    <>
+                      <p className="mt-3 text-sm font-bold text-foreground">
+                        Why {optionLetter(q.correctIndex)} is correct, step by step
+                      </p>
+                      <ol className="mt-2 space-y-2">
+                        {q.steps.map((step, si) => (
+                          <li
+                            key={si}
+                            className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 text-base leading-relaxed text-foreground"
+                          >
+                            <span className="mt-0.5 flex size-6 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+                              {si + 1}
+                            </span>
+                            <span className="min-w-0 wrap-break-word">
+                              <MathText text={step} />
+                            </span>
+                          </li>
+                        ))}
+                      </ol>
+                    </>
+                  )}
+                </div>
               )}
             </li>
           );

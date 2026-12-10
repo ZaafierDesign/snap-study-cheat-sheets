@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { repairLatexEscapes } from "./math";
 import type { CheatSheet, Difficulty, QuizQuestion } from "./types";
 
 export const SUMMARY_MIN = 4;
@@ -15,14 +16,14 @@ export const aiSheetSchema = z.object({
   recognised: z.boolean(),
   title: z.string(),
   summary: z.array(text),
-  facts: z.array(z.object({ kind: z.enum(["formula", "date", "term"]), label: text, value: text })),
+  facts: z.array(z.object({ kind: z.enum(["formula", "date", "term", "tip"]), label: text, value: text })),
   flashcards: z.array(z.object({ question: text, answer: text })),
   quiz: z.array(
     z.object({
       question: text,
       correct: text,
       wrong: z.array(text),
-      explanation: z.string(),
+      steps: z.array(z.string()),
     }),
   ),
 });
@@ -39,12 +40,12 @@ export const AI_SHEET_JSON_SCHEMA = obj({
   summary: { type: "array", items: str },
   facts: {
     type: "array",
-    items: obj({ kind: { type: "string", enum: ["formula", "date", "term"] }, label: str, value: str }),
+    items: obj({ kind: { type: "string", enum: ["formula", "date", "term", "tip"] }, label: str, value: str }),
   },
   flashcards: { type: "array", items: obj({ question: str, answer: str }) },
   quiz: {
     type: "array",
-    items: obj({ question: str, correct: str, wrong: { type: "array", items: str }, explanation: str }),
+    items: obj({ question: str, correct: str, wrong: { type: "array", items: str }, steps: { type: "array", items: str } }),
   },
 });
 
@@ -66,7 +67,10 @@ export type SheetResult = { ok: true; sheet: CheatSheet } | { ok: false; reason:
  * 4-5 summary points, exactly 5 flashcards, exactly 5 quiz questions with 4 different options each.
  */
 export function buildCheatSheet(raw: unknown, difficulty: Difficulty, random: () => number): SheetResult {
-  const parsed = aiSheetSchema.safeParse(raw);
+  const repaired: unknown = JSON.parse(JSON.stringify(raw ?? null), (_key, value: unknown) =>
+    typeof value === "string" ? repairLatexEscapes(value) : value,
+  );
+  const parsed = aiSheetSchema.safeParse(repaired);
   if (!parsed.success) return { ok: false, reason: "incomplete" };
   const ai = parsed.data;
   if (!ai.recognised) return { ok: false, reason: "unrecognised" };
@@ -80,7 +84,7 @@ export function buildCheatSheet(raw: unknown, difficulty: Difficulty, random: ()
       question: q.question,
       options,
       correctIndex: options.indexOf(q.correct),
-      explanation: q.explanation.trim(),
+      steps: q.steps.map((s) => s.trim()).filter((s) => s.length > 0),
     });
   }
 

@@ -37,3 +37,5 @@ use the editor.
 - Input limits live in `src/lib/examsnap/validate.ts` and are checked in the form and again in the server function. Why: the endpoint is public and each call spends AI credits.
 - Copy text is built in `src/lib/examsnap/format.ts` using WhatsApp markup (`*bold*`, `_italic_`). Why: Copy All must paste cleanly into WhatsApp.
 - ExamSnap UI lives in `src/components/examsnap/`, client-safe logic in `src/lib/examsnap/`, tests in `src/test/`. Why: keeps logic testable without rendering.
+- The model writes maths as LaTeX in `$...$`; every AI string is rendered through `MathText` (KaTeX) and copied through `mathToPlain` (`src/lib/examsnap/math.ts`). Why: raw LaTeX must never show on screen or in WhatsApp text.
+- Per-level tailoring lives only in `LEVELS` in `cheatsheet.server.ts`, keyed by `Difficulty`. Why: one place to tune each exam level.
