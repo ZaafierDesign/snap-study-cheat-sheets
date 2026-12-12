@@ -1,5 +1,5 @@
 # Roadmap
 
-- [ ] Four levels (School, College, JEE/NEET, JEE Advanced) with tailored AI output
-- [ ] KaTeX rendering for maths
-- [ ] Step-by-step quiz explanations
+- [x] Four levels (School, College, JEE/NEET, JEE Advanced) with tailored AI output
+- [x] KaTeX rendering for maths
+- [x] Step-by-step quiz explanations
