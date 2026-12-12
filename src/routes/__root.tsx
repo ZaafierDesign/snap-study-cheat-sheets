@@ -82,11 +82,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "ExamSnap — AI Study & Exam Cheat-Sheet Maker" },
-      { name: "description", content: "Turn any topic or your own class notes into a 1-page exam cheat sheet with a summary, key facts, flashcards and a mini quiz." },
-      { name: "author", content: "ExamSnap" },
-      { property: "og:title", content: "ExamSnap — AI Study & Exam Cheat-Sheet Maker" },
-      { property: "og:description", content: "Turn any topic or your own class notes into a 1-page exam cheat sheet with a summary, key facts, flashcards and a mini quiz." },
+      { title: "ExamSnap — AI Study & Exam Cheat-Sheet Maker (School, College, JEE & NEET)" },
+      { name: "description", content: "Turn any topic or your class notes into a 1-page exam cheat sheet with a summary, key formulas, flashcards and a quiz. For School, College, JEE and NEET." },
+      { name: "author", content: "Zaafier Jahangir Kamal" },
+      { property: "og:title", content: "ExamSnap — AI Study & Exam Cheat-Sheet Maker (School, College, JEE & NEET)" },
+      { property: "og:description", content: "Turn any topic or your class notes into a 1-page exam cheat sheet with a summary, key formulas, flashcards and a quiz. For School, College, JEE and NEET." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -101,6 +101,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap",
+      },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: "ExamSnap",
+          alternateName: "Snap Study Cheat Sheets",
+          url: "https://snap-study-cheat-sheets.lovable.app/",
+          author: { "@type": "Person", name: "Zaafier Jahangir Kamal" },
+          creator: { "@type": "Person", name: "Zaafier Jahangir Kamal" },
+          copyrightHolder: { "@type": "Person", name: "Zaafier Jahangir Kamal" },
+        }),
       },
     ],
   }),

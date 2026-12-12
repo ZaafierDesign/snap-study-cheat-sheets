@@ -9,9 +9,9 @@ import { Logo } from "@/components/examsnap/Logo";
 import { generateCheatSheet } from "@/lib/cheatsheet.functions";
 import type { CheatSheet, GenerateInput } from "@/lib/examsnap/types";
 
-const TITLE = "ExamSnap — Turn Any Topic Into a 1-Page Exam Cheat Sheet";
+const TITLE = "ExamSnap — AI Study & Exam Cheat-Sheet Maker (School, College, JEE & NEET)";
 const DESCRIPTION =
-  "Type a topic or paste your class notes and get a 1-page cheat sheet: a 1-minute summary, key formulas, dates and terms, flashcards and a mini quiz.";
+  "Turn any topic or your class notes into a 1-page exam cheat sheet with a summary, key formulas, flashcards and a quiz. For School, College, JEE and NEET.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
